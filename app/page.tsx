@@ -2,7 +2,7 @@
 
 import { Bell, Camera, Loader2, Shirt, Sparkles } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getFcmRegistrationToken } from "@/lib/firebase-web";
@@ -20,6 +20,21 @@ export default function Home() {
   const [notificationStatus, setNotificationStatus] = useState("Browser notifications are optional.");
   const [result, setResult] = useState<RecommendResponse | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!("Notification" in window) || Notification.permission !== "granted") {
+      return;
+    }
+
+    getFcmRegistrationToken()
+      .then((token) => {
+        setFcmToken(token);
+        setNotificationStatus("Browser notifications enabled for this device.");
+      })
+      .catch(() => {
+        setNotificationStatus("Click Enable notifications to turn browser notifications back on.");
+      });
+  }, []);
 
   async function startCamera() {
     setError("");
