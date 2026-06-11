@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "attire-signal": {
+      "command": "npx",
+      "args": ["tsx", "mcp/server.ts"],
+      "env": {
+        "ATTIRE_SIGNAL_URL": "http://localhost:3000"
+      }
+    }
+  }
+}
