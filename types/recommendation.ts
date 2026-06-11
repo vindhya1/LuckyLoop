@@ -34,9 +34,18 @@ export interface AttireRecommendation {
   message: string;
 }
 
+export type StoveState = "on" | "off" | "unknown";
+
+export interface StoveStatus {
+  state: StoveState;
+  updatedAt: string | null;
+  reminder: string;
+}
+
 export interface RecommendResponse {
   weather: WeatherSnapshot;
   recommendation: AttireRecommendation;
+  stove: StoveStatus;
   notification: {
     sent: boolean;
     detail: string;

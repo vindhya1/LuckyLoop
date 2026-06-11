@@ -235,6 +235,17 @@ export default function Home() {
                 </div>
                 <AttireItems label="Wear" items={result.recommendation.layers} />
                 <AttireItems label="Add" items={result.recommendation.accessories} />
+                <div
+                  className={
+                    result.stove.state === "on"
+                      ? "rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm font-semibold text-destructive"
+                      : result.stove.state === "off"
+                        ? "rounded-md border bg-muted/50 p-3 text-sm text-muted-foreground"
+                        : "rounded-md border border-amber-300 bg-amber-50 p-3 text-sm font-medium text-amber-900"
+                  }
+                >
+                  {result.stove.reminder}
+                </div>
                 <div className="rounded-md bg-secondary p-3 text-sm font-semibold text-secondary-foreground">
                   {result.notification.detail}
                 </div>

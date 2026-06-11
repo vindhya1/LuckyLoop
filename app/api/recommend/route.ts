@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { buildAttireRecommendation } from "@/lib/attire";
 import { sendFcmAttireNotification } from "@/lib/fcm";
+import { getStoveStatus } from "@/lib/stove";
 import { getWeatherForLocation } from "@/lib/weather";
 import type { RecommendRequest, RecommendResponse } from "@/types/recommendation";
 
@@ -14,11 +15,13 @@ export async function POST(request: Request) {
 
     const weather = await getWeatherForLocation(payload.location, payload.coordinates);
     const recommendation = buildAttireRecommendation(weather);
-    const notification = await sendFcmAttireNotification(payload.fcmToken, recommendation.message);
+    const stove = getStoveStatus();
+    const notification = await sendFcmAttireNotification(payload.fcmToken, `${recommendation.message} ${stove.reminder}`);
 
     const response: RecommendResponse = {
       weather,
       recommendation,
+      stove,
       notification
     };
 

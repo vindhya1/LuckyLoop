@@ -40,6 +40,8 @@ describe("POST /api/recommend", () => {
     expect(payload.recommendation.headline).toBe("Dress light for warm weather");
     expect(payload.recommendation.accessories).toContain("umbrella");
     expect(payload.sms).toBeUndefined();
+    expect(payload.stove.state).toBe("unknown");
+    expect(payload.stove.reminder).toContain("check that the stove is off");
     expect(payload.notification).toEqual({
       sent: false,
       detail: "Browser notifications are not enabled."
