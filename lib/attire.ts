@@ -1,3 +1,4 @@
+import { describeRainOutlook } from "@/lib/weather";
 import type { AttireRecommendation, WeatherSnapshot } from "@/types/recommendation";
 
 const coldThresholdF = 45;
@@ -28,7 +29,9 @@ export function getAttireEmoji(item: string): string {
 
 export function buildAttireRecommendation(weather: WeatherSnapshot): AttireRecommendation {
   const feelsLike = weather.apparentTemperatureF;
-  const rainLikely = weather.precipitationProbability >= 45;
+  const rainLikelyNow = weather.precipitationProbability >= 45;
+  const rainExpectedLater = !rainLikelyNow && weather.rainOutlook.expectedAt !== null;
+  const rainLikely = rainLikelyNow || rainExpectedLater;
   const windy = weather.windSpeedMph >= 18;
 
   const layers: string[] = [];
@@ -69,11 +72,13 @@ export function buildAttireRecommendation(weather: WeatherSnapshot): AttireRecom
           ? "Keep it comfortable and breathable"
           : "Dress light for warm weather";
 
-  const caution = rainLikely
+  const caution = rainLikelyNow
     ? "Rain is likely, so avoid delicate fabrics."
-    : windy
-      ? "Wind may make it feel cooler than expected."
-      : "No major weather concern detected.";
+    : rainExpectedLater
+      ? `${describeRainOutlook(weather.rainOutlook)} — keep the umbrella handy.`
+      : windy
+        ? "Wind may make it feel cooler than expected."
+        : "No major weather concern detected.";
 
   const withEmoji = (item: string) => `${getAttireEmoji(item)} ${item}`;
   const message = `${headline}: ${layers.map(withEmoji).join(", ")}. Add ${accessories.map(withEmoji).join(", ")}. ${Math.round(

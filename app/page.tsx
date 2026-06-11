@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAttireEmoji } from "@/lib/attire";
 import { getFcmRegistrationToken } from "@/lib/firebase-web";
+import { describeRainOutlook } from "@/lib/weather";
 import type { GeoCoordinates, RecommendResponse } from "@/types/recommendation";
 
 export default function Home() {
@@ -222,10 +223,15 @@ export default function Home() {
             ) : null}
             {result ? (
               <>
-                <div className="grid gap-3 text-sm sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                   <Metric label="Feels like" value={`${Math.round(result.weather.apparentTemperatureF)}F`} />
                   <Metric label="Rain" value={`${Math.round(result.weather.precipitationProbability)}%`} />
+                  <Metric label="Humidity" value={`${Math.round(result.weather.humidityPercent)}%`} />
                   <Metric label="Wind" value={`${Math.round(result.weather.windSpeedMph)} mph`} />
+                </div>
+                <div className="rounded-md border bg-muted/50 p-3 text-sm">
+                  <span aria-hidden="true">{result.weather.rainOutlook.expectedAt ? "🌧️ " : "☀️ "}</span>
+                  {describeRainOutlook(result.weather.rainOutlook)}.
                 </div>
                 <AttireItems label="Wear" items={result.recommendation.layers} />
                 <AttireItems label="Add" items={result.recommendation.accessories} />

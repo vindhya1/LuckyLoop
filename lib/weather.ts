@@ -1,4 +1,7 @@
-import type { GeoCoordinates, WeatherSnapshot } from "@/types/recommendation";
+import type { GeoCoordinates, RainOutlook, WeatherSnapshot } from "@/types/recommendation";
+
+const rainLikelyThreshold = 45;
+const outlookHours = 12;
 
 interface GeocodeResult {
   name: string;
@@ -14,12 +17,18 @@ interface GeocodeResponse {
 
 interface ForecastResponse {
   current: {
+    time?: string;
     temperature_2m: number;
     apparent_temperature: number;
     precipitation_probability: number;
+    relative_humidity_2m?: number;
     wind_speed_10m: number;
     weather_code: number;
     is_day: number;
+  };
+  hourly?: {
+    time: string[];
+    precipitation_probability: number[];
   };
 }
 
@@ -43,8 +52,11 @@ export async function getWeatherForLocation(location: string, coordinates?: GeoC
   forecastUrl.searchParams.set("longitude", String(place.longitude));
   forecastUrl.searchParams.set(
     "current",
-    "temperature_2m,apparent_temperature,precipitation_probability,wind_speed_10m,weather_code,is_day"
+    "temperature_2m,apparent_temperature,precipitation_probability,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
   );
+  forecastUrl.searchParams.set("hourly", "precipitation_probability");
+  forecastUrl.searchParams.set("forecast_days", "1");
+  forecastUrl.searchParams.set("timezone", "auto");
   forecastUrl.searchParams.set("temperature_unit", "fahrenheit");
   forecastUrl.searchParams.set("wind_speed_unit", "mph");
   forecastUrl.searchParams.set("precipitation_unit", "inch");
@@ -64,10 +76,63 @@ export async function getWeatherForLocation(location: string, coordinates?: GeoC
     temperatureF: forecast.current.temperature_2m,
     apparentTemperatureF: forecast.current.apparent_temperature,
     precipitationProbability: forecast.current.precipitation_probability,
+    humidityPercent: forecast.current.relative_humidity_2m ?? 0,
+    rainOutlook: buildRainOutlook(forecast),
     windSpeedMph: forecast.current.wind_speed_10m,
     weatherCode: forecast.current.weather_code,
     isDay: forecast.current.is_day === 1
   };
+}
+
+function buildRainOutlook(forecast: ForecastResponse): RainOutlook {
+  const times = forecast.hourly?.time ?? [];
+  const probabilities = forecast.hourly?.precipitation_probability ?? [];
+  const currentTime = forecast.current.time ?? "";
+
+  let maxProbability = 0;
+  let expectedAt: string | null = null;
+  let consideredHours = 0;
+
+  for (let i = 0; i < times.length && consideredHours < outlookHours; i++) {
+    // ISO local timestamps compare chronologically as strings
+    if (times[i] < currentTime) {
+      continue;
+    }
+
+    consideredHours++;
+    const probability = probabilities[i] ?? 0;
+
+    if (probability > maxProbability) {
+      maxProbability = probability;
+    }
+
+    if (expectedAt === null && probability >= rainLikelyThreshold) {
+      expectedAt = times[i];
+    }
+  }
+
+  return { maxProbability, expectedAt };
+}
+
+export function describeRainOutlook(outlook: RainOutlook): string {
+  if (outlook.expectedAt) {
+    return `Rain likely around ${formatHour(outlook.expectedAt)} (${Math.round(outlook.maxProbability)}% chance)`;
+  }
+
+  return `No rain expected in the next ${outlookHours} hours (peak chance ${Math.round(outlook.maxProbability)}%)`;
+}
+
+function formatHour(isoTime: string): string {
+  const hour = Number(isoTime.split("T")[1]?.split(":")[0]);
+
+  if (!Number.isFinite(hour)) {
+    return "later today";
+  }
+
+  const suffix = hour >= 12 ? "PM" : "AM";
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+
+  return `${displayHour} ${suffix}`;
 }
 
 async function getCoordinatesForLocation(location: string): Promise<GeocodeResult> {

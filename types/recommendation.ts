@@ -9,11 +9,18 @@ export interface GeoCoordinates {
   longitude: number;
 }
 
+export interface RainOutlook {
+  maxProbability: number;
+  expectedAt: string | null;
+}
+
 export interface WeatherSnapshot {
   locationName: string;
   temperatureF: number;
   apparentTemperatureF: number;
   precipitationProbability: number;
+  humidityPercent: number;
+  rainOutlook: RainOutlook;
   windSpeedMph: number;
   weatherCode: number;
   isDay: boolean;

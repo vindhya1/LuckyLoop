@@ -72,4 +72,37 @@ describe("getWeatherForLocation", () => {
     expect(weather.locationName).toBe("Boston, Massachusetts, United States");
     expect(weather.isDay).toBe(false);
   });
+
+  it("summarizes humidity and upcoming rain from the hourly forecast", async () => {
+    mockedFetch.mockResolvedValueOnce(
+      Response.json({
+        current: {
+          time: "2026-06-11T10:00",
+          temperature_2m: 70,
+          apparent_temperature: 71,
+          precipitation_probability: 5,
+          relative_humidity_2m: 64,
+          wind_speed_10m: 6,
+          weather_code: 1,
+          is_day: 1
+        },
+        hourly: {
+          time: ["2026-06-11T09:00", "2026-06-11T10:00", "2026-06-11T14:00", "2026-06-11T15:00"],
+          precipitation_probability: [90, 5, 30, 80]
+        }
+      })
+    );
+
+    const weather = await getWeatherForLocation("Detected place", {
+      latitude: 38.88,
+      longitude: -77.1
+    });
+
+    expect(String(mockedFetch.mock.calls[0][0])).toContain("relative_humidity_2m");
+    expect(weather.humidityPercent).toBe(64);
+    expect(weather.rainOutlook).toEqual({
+      maxProbability: 80,
+      expectedAt: "2026-06-11T15:00"
+    });
+  });
 });
