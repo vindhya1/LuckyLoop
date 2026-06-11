@@ -1,0 +1,10 @@
+.next
+node_modules
+.jest-cache
+.swc
+tsconfig.tsbuildinfo
+.env
+.env.local
+env.local
+dist
+coverage

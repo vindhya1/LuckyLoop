@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 210 20% 98%;
+  --foreground: 216 29% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 216 29% 14%;
+  --primary: 212 47% 20%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 169 31% 91%;
+  --secondary-foreground: 216 29% 14%;
+  --muted: 214 22% 94%;
+  --muted-foreground: 215 12% 43%;
+  --accent: 36 80% 57%;
+  --accent-foreground: 216 29% 14%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 214 18% 84%;
+  --input: 214 18% 84%;
+  --ring: 195 61% 36%;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    linear-gradient(135deg, rgba(31, 73, 103, 0.08), transparent 36%),
+    linear-gradient(315deg, rgba(216, 143, 48, 0.12), transparent 34%),
+    hsl(var(--background));
+}
+
+button,
+input {
+  font: inherit;
+}
