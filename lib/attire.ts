@@ -4,6 +4,28 @@ const coldThresholdF = 45;
 const coolThresholdF = 62;
 const warmThresholdF = 78;
 
+const attireEmojiByItem: Record<string, string> = {
+  "insulated jacket": "🧥",
+  "warm base layer": "👕",
+  "long pants": "👖",
+  "light jacket or hoodie": "🧥",
+  "comfortable long sleeve": "👕",
+  "jeans or chinos": "👖",
+  "breathable shirt": "👕",
+  "light pants or casual bottoms": "👖",
+  "short-sleeve breathable top": "👕",
+  "lightweight bottoms": "🩳",
+  umbrella: "☂️",
+  "water-resistant shoes": "🥾",
+  windbreaker: "🧥",
+  "reflective detail for visibility": "🦺",
+  "regular shoes": "👟"
+};
+
+export function getAttireEmoji(item: string): string {
+  return attireEmojiByItem[item] ?? "👕";
+}
+
 export function buildAttireRecommendation(weather: WeatherSnapshot): AttireRecommendation {
   const feelsLike = weather.apparentTemperatureF;
   const rainLikely = weather.precipitationProbability >= 45;
@@ -53,7 +75,8 @@ export function buildAttireRecommendation(weather: WeatherSnapshot): AttireRecom
       ? "Wind may make it feel cooler than expected."
       : "No major weather concern detected.";
 
-  const message = `${headline}: ${layers.join(", ")}. Add ${accessories.join(", ")}. ${Math.round(
+  const withEmoji = (item: string) => `${getAttireEmoji(item)} ${item}`;
+  const message = `${headline}: ${layers.map(withEmoji).join(", ")}. Add ${accessories.map(withEmoji).join(", ")}. ${Math.round(
     feelsLike
   )}F feels-like in ${weather.locationName}. ${caution}`;
 

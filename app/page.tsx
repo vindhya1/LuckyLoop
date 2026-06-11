@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAttireEmoji } from "@/lib/attire";
 import { getFcmRegistrationToken } from "@/lib/firebase-web";
 import type { GeoCoordinates, RecommendResponse } from "@/types/recommendation";
 
@@ -209,7 +210,11 @@ export default function Home() {
         <Card>
           <CardHeader>
             <CardTitle>Recommendation</CardTitle>
-            <CardDescription>{result ? result.recommendation.message : "Your outfit recommendation will appear here."}</CardDescription>
+            <CardDescription>
+              {result
+                ? `${result.recommendation.headline}. ${Math.round(result.weather.apparentTemperatureF)}F feels-like in ${result.weather.locationName}. ${result.recommendation.caution}`
+                : "Your outfit recommendation will appear here."}
+            </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
             {error ? (
@@ -222,6 +227,8 @@ export default function Home() {
                   <Metric label="Rain" value={`${Math.round(result.weather.precipitationProbability)}%`} />
                   <Metric label="Wind" value={`${Math.round(result.weather.windSpeedMph)} mph`} />
                 </div>
+                <AttireItems label="Wear" items={result.recommendation.layers} />
+                <AttireItems label="Add" items={result.recommendation.accessories} />
                 <div className="rounded-md bg-secondary p-3 text-sm font-semibold text-secondary-foreground">
                   {result.notification.detail}
                 </div>
@@ -237,6 +244,27 @@ export default function Home() {
       </div>
       <canvas ref={canvasRef} className="hidden" />
     </main>
+  );
+}
+
+function AttireItems({ label, items }: { label: string; items: string[] }) {
+  return (
+    <div>
+      <div className="text-xs font-semibold uppercase text-muted-foreground">{label}</div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {items.map((item) => (
+          <span
+            key={item}
+            className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-sm font-medium"
+          >
+            <span className="text-base" aria-hidden="true">
+              {getAttireEmoji(item)}
+            </span>
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }
 
