@@ -10,7 +10,8 @@
     "test:unit": "jest __tests__/unit",
     "test:integration": "jest __tests__/integration",
     "mcp": "tsx mcp/server.ts"
-  },
+},
+  
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@radix-ui/react-slot": "^1.2.5",
@@ -40,4 +41,5 @@
     "tsx": "^4.22.4",
     "typescript": "^5.5.3"
   }
+ 
 }
